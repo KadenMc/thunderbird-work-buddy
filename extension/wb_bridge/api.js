@@ -253,6 +253,24 @@ var wbBridge = class extends ExtensionCommon.ExtensionAPI {
 
               function summarizeMessage(msgHdr, folder) {
                 const preview = msgHdr.getStringProperty("preview") || "";
+                // prettyName is empty for some IMAP folders mid-walk (Gmail's
+                // [Gmail] container, occasionally Important / All Mail until
+                // the parent UI has populated their localized names). Fall
+                // back through name → URI's last segment → "(unnamed)" so the
+                // triage card always has *something* recognizable.
+                const folderName = (
+                  folder.prettyName
+                  || folder.name
+                  || (folder.URI ? folder.URI.split("/").pop() : "")
+                  || "(unnamed)"
+                );
+                let accountId = "";
+                try {
+                  const account = folder.server
+                    ? MailServices.accounts.findAccountForServer(folder.server)
+                    : null;
+                  accountId = account ? account.key : "";
+                } catch { /* extremely defensive — never let summary creation throw */ }
                 return {
                   provider_message_id: msgHdr.messageId || "",
                   thread_id: msgHdr.threadId,
@@ -261,8 +279,10 @@ var wbBridge = class extends ExtensionCommon.ExtensionAPI {
                   recipients: msgHdr.mime2DecodedRecipients || msgHdr.recipients || "",
                   cc: msgHdr.ccList || "",
                   date: msgHdr.date ? new Date(msgHdr.date / 1000).toISOString() : null,
-                  folder: folder.prettyName,
+                  folder: folderName,
+                  folder_type: folderType(folder.flags),
                   folder_path: folder.URI,
+                  account_id: accountId,
                   read: msgHdr.isRead,
                   flagged: msgHdr.isFlagged,
                   tags: getUserTags(msgHdr),
