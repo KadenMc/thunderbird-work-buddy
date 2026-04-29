@@ -1,0 +1,33 @@
+{
+  "name": "thunderbird-work-buddy",
+  "version": "0.1.0",
+  "description": "Companion Thunderbird extension for the work-buddy agent framework — exposes a narrow, authenticated, read-first localhost HTTP bridge so work-buddy Python can feed email into its triage and review pipeline.",
+  "author": "Kaden McKeen <mckeenkaden@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KadenMc/thunderbird-work-buddy"
+  },
+  "keywords": [
+    "thunderbird",
+    "work-buddy",
+    "email",
+    "triage",
+    "bridge",
+    "companion-plugin"
+  ],
+  "files": [
+    "extension/",
+    "scripts/",
+    "README.md",
+    "NOTICE",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build-xpi.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

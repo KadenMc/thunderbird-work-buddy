@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Work Buddy Bridge — Options</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 720px;
+      margin: 1.5em auto;
+      padding: 0 1em;
+      color: #222;
+      background: #fafafa;
+    }
+    h1 { margin-bottom: 0.2em; }
+    .lede { color: #555; font-size: 0.95em; margin-top: 0; }
+    section {
+      background: white;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      padding: 1em 1.2em;
+      margin: 1.2em 0;
+    }
+    section h2 { margin-top: 0; font-size: 1.1em; }
+    .row { display: flex; align-items: center; padding: 0.4em 0; gap: 0.6em; }
+    .row label { flex: 1; cursor: pointer; }
+    .row .meta { color: #888; font-size: 0.85em; }
+    .status {
+      padding: 0.6em 0.8em;
+      border-radius: 6px;
+      margin-bottom: 0.8em;
+      font-size: 0.9em;
+    }
+    .status.deny { background: #fff5f5; color: #8a1f1f; border: 1px solid #f0c0c0; }
+    .status.ok { background: #f1faf1; color: #1f5a1f; border: 1px solid #c0e0c0; }
+    button {
+      padding: 0.5em 1em;
+      border-radius: 6px;
+      border: 1px solid #888;
+      background: white;
+      cursor: pointer;
+    }
+    button.primary { background: #2563eb; color: white; border-color: #1d4ed8; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    code {
+      background: #eee;
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+    .actions { margin-top: 0.8em; display: flex; gap: 0.6em; }
+    .info { color: #555; font-size: 0.9em; margin-top: 0.6em; }
+  </style>
+</head>
+<body>
+  <h1>Work Buddy Bridge</h1>
+  <p class="lede">
+    Companion bridge for the work-buddy agent framework. The bridge exposes a
+    narrow, authenticated, read-only HTTP surface on <code>127.0.0.1</code>
+    so work-buddy Python can read Thunderbird mail data for triage. It does
+    not send or modify mail.
+  </p>
+
+  <section>
+    <h2>Server status</h2>
+    <div id="status" class="status">Loading…</div>
+    <div class="info">
+      <div>Port: <code id="port">—</code></div>
+      <div>Connection file: <code id="conn-file">—</code></div>
+      <div>Build: <code id="build">—</code></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Account access</h2>
+    <p>
+      <strong>Default-deny:</strong> if you don't tick anything below, the bridge
+      will refuse to expose any account, even if work-buddy asks. Tick only the
+      accounts you want work-buddy to read.
+    </p>
+    <div id="accounts">Loading accounts…</div>
+    <div class="actions">
+      <button id="save" class="primary">Save</button>
+      <button id="clear">Clear (deny all)</button>
+    </div>
+    <div id="save-msg" class="info"></div>
+  </section>
+</body>
+<script src="options.js"></script>
+</html>

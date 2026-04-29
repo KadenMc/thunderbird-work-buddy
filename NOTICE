@@ -1,0 +1,23 @@
+thunderbird-work-buddy
+======================
+
+This product includes software developed by:
+
+- Mozilla Foundation
+  - File: extension/httpd.sys.mjs
+  - License: Mozilla Public License 2.0
+  - Source: https://searchfox.org/mozilla-central/source/netwerk/test/httpserver/httpd.js
+  - The bundled MJS variant is the in-tree port of the historical xpcshell
+    test HTTP server. It is used unmodified.
+
+- Tomasz Kasperczyk
+  - Project: https://github.com/TKasperczyk/thunderbird-mcp
+  - License: MIT
+  - Substantial portions of the Experiment API bootstrap, auth-token /
+    connection-file pattern, and Mail-API helpers were adapted from this
+    upstream project. The HTTP surface (REST routes, narrow read-only
+    contract, default-deny account access) is novel to this fork; the
+    JSON-RPC / MCP-protocol layer of the upstream is intentionally absent.
+
+If you redistribute this extension, you must include the LICENSE file
+and the corresponding source for any MPL-licensed portions.

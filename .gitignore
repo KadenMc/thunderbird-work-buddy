@@ -1,0 +1,24 @@
+# Build output
+dist/
+extension/buildinfo.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-*
+
+# Node.js
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Local agent scratch
+.claude/
+.local/

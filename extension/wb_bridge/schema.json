@@ -1,0 +1,43 @@
+[
+  {
+    "namespace": "wbBridge",
+    "description": "Work Buddy companion bridge — narrow localhost HTTP surface used only by work-buddy Python.",
+    "functions": [
+      {
+        "name": "start",
+        "type": "function",
+        "async": true,
+        "description": "Start the localhost HTTP bridge. Idempotent — repeated calls return the running server's info.",
+        "parameters": []
+      },
+      {
+        "name": "getServerInfo",
+        "type": "function",
+        "async": true,
+        "description": "Return the bridge's current state: port, connection-file path, build version.",
+        "parameters": []
+      },
+      {
+        "name": "getAccountAccessConfig",
+        "type": "function",
+        "async": true,
+        "description": "Return the current account allow-list and the full set of Thunderbird accounts (with each account's allowed flag).",
+        "parameters": []
+      },
+      {
+        "name": "setAccountAccess",
+        "type": "function",
+        "async": true,
+        "description": "Set the allow-list of account IDs the bridge may expose. Empty array = NO accounts allowed (default-deny).",
+        "parameters": [
+          {
+            "name": "allowedAccountIds",
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Account keys (from getAccountAccessConfig). Empty array means no accounts are exposed."
+          }
+        ]
+      }
+    ]
+  }
+]

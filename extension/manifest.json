@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "Work Buddy Bridge",
+  "version": "0.1.0",
+  "description": "Companion Thunderbird extension for work-buddy. Exposes a narrow, authenticated localhost HTTP bridge for email read/triage/display. Does nothing on its own — only useful with work-buddy Python running locally.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "thunderbird-work-buddy@kadenmc",
+      "strict_min_version": "115.0",
+      "strict_max_version": "150.*"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "64": "icons/icon-64.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "experiment_apis": {
+    "wbBridge": {
+      "schema": "wb_bridge/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "wbBridge"
+          ]
+        ],
+        "script": "wb_bridge/api.js"
+      }
+    }
+  },
+  "options_ui": {
+    "page": "options.html"
+  },
+  "permissions": [
+    "accountsRead",
+    "messagesRead",
+    "accountsFolders"
+  ],
+  "web_accessible_resources": []
+}
