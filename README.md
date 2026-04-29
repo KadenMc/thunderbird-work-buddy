@@ -89,19 +89,75 @@ when the user has multiple Thunderbird profiles.
 
 ## Build, install, run
 
+The whole loop, end to end, on a machine that already has Node 18+ and
+Thunderbird 115+ installed:
+
 ```bash
-# Build the XPI (no node deps required — only stdlib)
+# 1. Build the XPI (no node deps required — only stdlib)
 node scripts/build-xpi.cjs
+# → dist/thunderbird-work-buddy.xpi
 
-# Install into the local Thunderbird profile
+# 2. Install into the local Thunderbird profile.
+#    install.cjs auto-locates the standard profile root for your OS
+#    (Windows: %APPDATA%\Thunderbird\Profiles\*.default-release;
+#     macOS:   ~/Library/Thunderbird/Profiles/*.default-release;
+#     Linux:   ~/.thunderbird/*.default-release).
+#    Multiple profiles? Install into a specific one manually instead.
 node scripts/install.cjs
+# → Installed: <profile>/extensions/thunderbird-work-buddy@kadenmc.xpi
 
-# Then in Thunderbird:
-#  Add-ons Manager → cog → Install Add-on From File…
-#  pick dist/thunderbird-work-buddy.xpi
-#  open the add-on's options page
-#  TICK the accounts you want exposed (default = none)
+# 3. Start (or restart) Thunderbird.
+#    First start may take a few seconds while Thunderbird unpacks the XPI.
+
+# 4. In Thunderbird: Tools → Add-ons and Themes → Work Buddy → ⚙ Options.
+#    By default NO accounts are exposed (default-deny). Tick at least
+#    one account, click Save. The Status panel should show:
+#      Bridge running.
+#      Port: 27127 (or 27128/27129 if 27127 was busy)
+#      Connection file: <tmp>/thunderbird-work-buddy/connection.json
+
+# 5. (Diagnostic only) Verify the bridge with curl, replacing TOKEN with
+#    the value from the connection file:
+curl -s -H "Authorization: Bearer $(jq -r .token <"$TMPDIR/thunderbird-work-buddy/connection.json")" \
+     http://127.0.0.1:27127/health
 ```
+
+### Wire it into work-buddy
+
+The extension does nothing until work-buddy Python connects to it. Once
+the bridge is running:
+
+1. In `work-buddy/config.local.yaml`, opt the tool in:
+   ```yaml
+   tools:
+     thunderbird:
+       enabled: true
+   ```
+2. Restart the work-buddy MCP gateway so the registry picks up the now-
+   reachable `thunderbird` tool probe and unhides the `email_*`
+   capabilities.
+3. From a Claude Code session connected to work-buddy:
+   ```
+   wb_run('email_health')   → expect ok: true and a non-zero accessible_accounts
+   wb_run('email_accounts') → confirms the accounts you ticked are visible
+   wb_run('email_triage_run', {'dry_run': True})
+                            → previews what would land in the triage pool
+   ```
+4. To enable hourly triage as a sidecar cron job, flip
+   `enabled: true` in `work-buddy/sidecar_jobs/email-triage-scan.md`.
+
+### Iterating on the extension
+
+After editing `extension/wb_bridge/api.js`:
+
+1. Disable the add-on in Thunderbird's Add-ons Manager.
+2. `node scripts/build-xpi.cjs && node scripts/install.cjs`
+3. Re-enable the add-on. (Thunderbird's startup-cache invalidation in
+   `onShutdown` does the right thing here.)
+
+If `getServerInfo()` returns `running: false` after restart, check
+*Tools → Developer Tools → Error Console* for the `[work-buddy]`
+startup messages.
 
 ## Tests
 
@@ -119,18 +175,6 @@ These check:
 - `manifest.json`'s `experiment_apis` matches `wb_bridge/schema.json`
 - the manifest does not request compose / move / address-book permissions
 - the connection-file shape is stable
-
-## Development
-
-After editing `extension/wb_bridge/api.js`:
-
-1. Disable the add-on in Thunderbird's Add-ons Manager.
-2. `node scripts/build-xpi.cjs && node scripts/install.cjs`
-3. Re-enable the add-on. (Thunderbird's startup-cache invalidation in
-   `onShutdown` does the right thing here.)
-
-If `getServerInfo()` returns `running: false` after restart, check
-*Tools → Developer → Error Console* for the `[work-buddy]` startup messages.
 
 ## License & acknowledgments
 

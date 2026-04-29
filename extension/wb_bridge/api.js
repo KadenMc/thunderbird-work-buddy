@@ -591,7 +591,17 @@ var wbBridge = class extends ExtensionCommon.ExtensionAPI {
 
               // ---- Routing ----
 
+              // httpd.sys.mjs requires res.processAsync() *before* the
+              // first setStatusLine/write/finish call when a handler ends
+              // up calling res.finish() at all. We mark every response as
+              // async here so we don't have to track per-handler state.
+              // Idempotent — calling processAsync() multiple times throws,
+              // so we guard via _wbAsyncStarted on the response object.
               function jsonResponse(res, status, body) {
+                if (!res._wbAsyncStarted) {
+                  res.processAsync();
+                  res._wbAsyncStarted = true;
+                }
                 res.setStatusLine("1.1", status, status === 200 ? "OK" : "Error");
                 res.setHeader("Content-Type", "application/json; charset=utf-8", false);
                 res.write(JSON.stringify(body));
@@ -641,7 +651,10 @@ var wbBridge = class extends ExtensionCommon.ExtensionAPI {
                   if (!params || !params.provider_message_id || !params.folder_path) {
                     return badRequest(res, "provider_message_id and folder_path are required");
                   }
+                  // Mark async before we leave the synchronous handler frame —
+                  // jsonResponse() sees the flag and skips its own processAsync.
                   res.processAsync();
+                  res._wbAsyncStarted = true;
                   Promise.resolve(getMessage(params)).then(
                     r => {
                       if (r && r.error) return jsonResponse(res, 400, r);

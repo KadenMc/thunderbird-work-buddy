@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "Work Buddy Bridge",
+  "name": "Work Buddy",
   "version": "0.1.0",
-  "description": "Companion Thunderbird extension for work-buddy. Exposes a narrow, authenticated localhost HTTP bridge for email read/triage/display. Does nothing on its own — only useful with work-buddy Python running locally.",
+  "description": "Companion Thunderbird add-on for the work-buddy agent framework. Exposes a narrow, authenticated localhost HTTP bridge for email read/triage/display. Does nothing on its own — only useful with work-buddy Python running locally.",
   "browser_specific_settings": {
     "gecko": {
       "id": "thunderbird-work-buddy@kadenmc",
