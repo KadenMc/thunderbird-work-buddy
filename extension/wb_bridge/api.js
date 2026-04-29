@@ -684,6 +684,41 @@ var wbBridge = class extends ExtensionCommon.ExtensionAPI {
                   );
                 },
 
+                "POST /messages/exists": (req, res, params) => {
+                  // Cheap "is this message still at this folder URI?" check
+                  // for triage-pool quarantine. Returns:
+                  //   {exists: true, ...summary}   when the message is still there
+                  //   {exists: false}              when it's gone (moved / deleted)
+                  //   400 with {error}             when params are bad or the
+                  //                                folder isn't accessible
+                  // Uses the same findMessage helper as /messages/get; this is
+                  // the same trust surface, no new privileged code paths.
+                  if (!params || !params.provider_message_id || !params.folder_path) {
+                    return badRequest(res, "provider_message_id and folder_path are required");
+                  }
+                  const found = findMessage(
+                    params.provider_message_id, params.folder_path,
+                  );
+                  if (found.error) {
+                    // Two flavors of "error" here:
+                    //   - "Folder not found" / "Account not accessible" → 400
+                    //     (account access changed; caller should re-check).
+                    //   - "Message not found: <id>" → 200 with exists=false
+                    //     (the answer to the question we were asked).
+                    if (found.error.toLowerCase().startsWith("message not found")) {
+                      return ok(res, { exists: false });
+                    }
+                    return badRequest(res, found.error);
+                  }
+                  // Message is still there — return a thin summary so the
+                  // Python sweep can update freshness markers without a
+                  // second round-trip.
+                  ok(res, {
+                    exists: true,
+                    summary: summarizeMessage(found.msgHdr, found.folder),
+                  });
+                },
+
                 "POST /messages/display": (req, res, params) => {
                   if (!params || !params.provider_message_id || !params.folder_path) {
                     return badRequest(res, "provider_message_id and folder_path are required");

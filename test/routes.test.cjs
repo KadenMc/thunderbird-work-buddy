@@ -34,6 +34,7 @@ const EXPECTED = [
   'POST /messages/search',
   'POST /messages/get',
   'POST /messages/display',
+  'POST /messages/exists',
 ];
 
 const FORBIDDEN = [
