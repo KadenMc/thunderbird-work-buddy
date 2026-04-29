@@ -176,6 +176,55 @@ These check:
 - the manifest does not request compose / move / address-book permissions
 - the connection-file shape is stable
 
+## Developer iteration loop
+
+The "Install Add-on From File" path is fine for first-time setup, but
+re-installing on every code change is painful. For active development,
+use Thunderbird's **Debug Add-ons** page (the equivalent of Firefox's
+`about:debugging`, just buried in a different menu — Thunderbird has no
+URL bar, so `about:debugging` typed anywhere will not work).
+
+### Click path to Debug Add-ons (Thunderbird ESR 115+, Windows)
+
+1. Hamburger menu (≡, top-right) → **Add-ons and Themes**.
+   - Or press **Alt** to reveal the classic menu → **Tools → Add-ons and Themes**.
+2. Make sure **Extensions** is selected in the left sidebar.
+3. Click the **gear icon** at the top-right of the Extensions list.
+4. Select **"Debug Add-ons"** from the dropdown.
+5. **First time:** uninstall any permanently-installed copy of Work Buddy
+   first (Add-ons Manager → Extensions → Work Buddy → Remove). Otherwise
+   both copies will race for the bridge port.
+6. On the Debug Add-ons page, click **"Load Temporary Add-on…"** and pick
+   `extension/manifest.json` from this repo (the unpacked source — no
+   XPI build needed for the temp-load path).
+
+### After that, your loop is:
+
+```
+edit code → click "Reload" next to Work Buddy on the Debug Add-ons page
+```
+
+That re-reads the unpacked source from disk and re-runs `init()` in
+`background.js` (which reissues the per-startup bearer token and rotates
+the connection file). Roughly one second. No build, no profile copy, no
+toggle-and-pray.
+
+### Caveats
+
+- **Per-session:** temporary add-ons disappear when Thunderbird closes.
+  Repeat steps 1–6 once per Thunderbird session.
+- **Don't run both copies:** if you forget step 5 and a permanent install
+  is also active, both will try to bind port 27127 — the second to start
+  walks up to 27128, etc., and the connection file will point at whichever
+  startup happened last. Confusing. Just remove the permanent one for dev
+  work.
+
+### When you're ready to ship a stable build
+
+`node scripts/build-xpi.cjs` to produce `dist/thunderbird-work-buddy.xpi`,
+then *Add-ons and Themes → ⚙ → Install Add-on From File…* picks it up
+and replaces the on-disk XPI. Survives Thunderbird restarts.
+
 ## License & acknowledgments
 
 MIT — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
