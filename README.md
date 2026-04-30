@@ -16,6 +16,34 @@ adapter, modeled after the
 [obsidian-work-buddy](https://github.com/KadenMc/obsidian-work-buddy)
 companion plugin.
 
+## Lineage
+
+This project started as a fork of [TKasperczyk/thunderbird-mcp][upstream] —
+many of the hard-won Thunderbird-side details (Experiment API plumbing,
+the auth-token + connection-file handshake, several Mail-API helpers) live on
+here, adapted under that project's MIT license. The original author retains
+copyright on those adapted portions; full attribution is in
+[LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+What makes this its own project, not a rebrand:
+
+- **Different goal** — this is a *work-buddy companion*, not an MCP server.
+  The agent-facing surface lives in work-buddy's Python side; this extension
+  is a thin local adapter. The JSON-RPC / MCP-protocol layer of the upstream
+  is intentionally absent.
+- **Narrow read-first HTTP surface** (8 routes) instead of upstream's 36-tool
+  MCP catalogue. No compose / send / move / delete / filters / contacts /
+  calendar — those remain the upstream's domain, not ours.
+- **Default-deny account allow-list** — empty allow-list means *no accounts
+  exposed*. Upstream defaults the other way ("empty = all").
+
+If you want a full-featured Thunderbird MCP server with compose/send/filter
+mutation, [TKasperczyk/thunderbird-mcp][upstream] is the project for you.
+This one is purpose-built for an agent framework that owns the trust
+boundary at a different layer.
+
+[upstream]: https://github.com/TKasperczyk/thunderbird-mcp
+
 ## Architecture
 
 ```
@@ -227,13 +255,15 @@ and replaces the on-disk XPI. Survives Thunderbird restarts.
 
 ## License & acknowledgments
 
-MIT — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+MIT — full text and upstream attribution in [LICENSE](LICENSE), with
+third-party component notices in [NOTICE](NOTICE).
 
-This project is a fork of [TKasperczyk/thunderbird-mcp](https://github.com/TKasperczyk/thunderbird-mcp).
-The Experiment API plumbing, auth-token / connection-file pattern, and several
-Mail-API helpers are adapted from upstream under the MIT license; the HTTP
-surface (REST routes, narrow read-only contract, default-deny) is novel here.
+Standing on the shoulders of:
 
-`extension/httpd.sys.mjs` is the unmodified Mozilla
-[httpd.js port](https://searchfox.org/mozilla-central/source/netwerk/test/httpserver/httpd.js)
-(MPL-2.0).
+- [TKasperczyk/thunderbird-mcp](https://github.com/TKasperczyk/thunderbird-mcp)
+  (MIT, © 2025 Tomasz Kasperczyk) — the foundation of the Thunderbird
+  Experiment API integration. See [Lineage](#lineage) above for the
+  specific portions adapted vs. the surface novel to this project.
+- Mozilla's [httpd.js](https://searchfox.org/mozilla-central/source/netwerk/test/httpserver/httpd.js)
+  (MPL-2.0) — bundled unmodified as `extension/httpd.sys.mjs` for the
+  embedded localhost HTTP server.
